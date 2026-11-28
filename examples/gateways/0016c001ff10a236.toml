@@ -1,0 +1,19 @@
+# A gateway that authenticates with a token, and gets only firmware from this
+# server: its network-server settings are managed elsewhere.
+
+# The release offered to this gateway: the name of a file in releases/.
+release = "linux-1.0.0"
+
+[auth]
+# SHA-256 of the token the gateway sends. Its cups.key holds the header
+# line "Authorization: Bearer <token>"; hash the token alone:
+#   printf %s "$TOKEN" | sha256sum
+token_sha256 = "4d1566a1d7df42a8517456d60ea06ed284e535cfe4c956aa6ee172dbcdf945f7"
+
+# A gateway that uses a token for this server gets its token here too: a
+# file holding the header line(s), sent after the trust in place of a
+# certificate and key.
+#
+# [cups_cred]
+# trust = "cred/cups-server-ca.crt"
+# token = "cred/0016c001ff10a236-cups.token"

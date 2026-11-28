@@ -1,0 +1,33 @@
+# The server's own settings. Relative paths in this file, and in the gateway
+# and release files, are relative to the folder holding this file.
+
+# Address and port to listen on. Gateways reach it at the address in their
+# cups.uri.
+listen = "0.0.0.0:6040"
+
+# The server's certificate chain and private key, PEM. Gateways check the
+# chain against their cups.trust.
+cert = "tls/server.crt"
+key = "tls/server.key"
+
+# The CA that signs gateway client certificates, PEM. With it, the server
+# asks each caller for a client certificate; callers without one can still
+# use a token. Leave it out if every gateway uses a token.
+client_ca = "tls/gateway-ca.crt"
+
+# One file per gateway and one per release. These are the defaults.
+gateways = "gateways"
+releases = "releases"
+
+# error, warn, info, debug or trace.
+log_level = "info"
+
+# Fault injection for bench tests of the gateways. Never on a server that
+# real gateways use: it applies to every gateway, and each request logs a
+# warning while it is on.
+#
+# [test]
+# reject = 503              # answer every request with this HTTP status
+# drop_connection = true    # close the connection without answering
+# truncate_after = 1000     # send only this many bytes of each answer
+# corrupt_signature = true  # flip a bit of every firmware signature

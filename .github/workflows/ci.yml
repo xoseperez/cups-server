@@ -1,0 +1,63 @@
+# CI for the CUPS server. Every check lives in ci.sh and
+# tests/station/run.sh, so a local run and CI do the same thing; this file
+# only installs the tools and calls them.
+
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain from rust-toolchain.toml
+        run: rustup toolchain install
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny,cargo-about,cargo-zigbuild
+      - run: ./ci.sh release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cups-server
+          path: dist/*.tar.gz
+
+  # The arm64 build, run on an arm64 host: it starts and checks a
+  # configuration set with a fresh certificate.
+  arm64:
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: cups-server
+          path: dist
+      - run: |
+          tar -xzf dist/cups-server-*-aarch64-unknown-linux-musl.tar.gz
+          cd cups-server-*-aarch64-unknown-linux-musl
+          file cups-server
+          ./cups-server --version
+          mkdir -p run/gateways
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
+            -keyout run/server.key -out run/server.crt -subj /CN=localhost -days 1
+          printf 'listen = "127.0.0.1:6040"\ncert = "server.crt"\nkey = "server.key"\n' > run/server.toml
+          printf '[auth]\ntoken_sha256 = "%064d"\n' 0 > run/gateways/0000000000000001.toml
+          ./cups-server --check -c run/server.toml
+
+  # Basic Station's own Linux station, with a simulated radio, as the client.
+  station:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain from rust-toolchain.toml
+        run: rustup toolchain install
+      - run: tests/station/run.sh

@@ -1,0 +1,47 @@
+{
+  "cert": {
+    "crc": "85c13fff",
+    "crt": "gw.crt",
+    "key": "gw.key",
+    "len": 917,
+    "trust": "ca.pem"
+  },
+  "cert-crlf": {
+    "crc": "85c13fff",
+    "crt": "gw-crlf.crt",
+    "key": "gw-crlf.key",
+    "len": 917,
+    "trust": "ca.pem"
+  },
+  "chain": {
+    "crc": "85c13fff",
+    "crt": "gw.crt",
+    "key": "gw.key",
+    "len": 917,
+    "trust": "chain.pem"
+  },
+  "rsa-pkcs8": {
+    "crc": "67267ebd",
+    "crt": "gw.crt",
+    "key": "rsa-pkcs8.key",
+    "len": 2015,
+    "trust": "ca.pem"
+  },
+  "token": {
+    "crc": "e1ee44c9",
+    "len": 446,
+    "token": "gw.token",
+    "trust": "ca.pem"
+  },
+  "token-spaces": {
+    "crc": "e1ee44c9",
+    "len": 446,
+    "token": "gw-spaces.token",
+    "trust": "ca.pem"
+  },
+  "trust-only": {
+    "crc": "d9332068",
+    "len": 403,
+    "trust": "ca.pem"
+  }
+}

@@ -1,0 +1,32 @@
+# Dependency policy, checked by `cargo deny check` in ci.sh.
+
+[graph]
+# The two release targets; dependencies used only elsewhere don't count.
+targets = ["x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"]
+
+[licenses]
+# Permissive licences only. A dependency under anything else fails the check
+# until someone decides about it and adds a named exception below.
+allow = ["Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "MIT"]
+# An allowed licence no dependency uses yet is fine.
+unused-allowed-license = "allow"
+confidence-threshold = 0.93
+exceptions = [
+    # The TLS stack's cryptography (Apache-2.0 AND ISC).
+    { crate = "ring", allow = ["ISC"] },
+    # rustls's certificate verification and its parser (ISC).
+    { crate = "rustls-webpki", allow = ["ISC"] },
+    { crate = "untrusted", allow = ["ISC"] },
+    # (MIT OR Apache-2.0) AND Unicode-3.0, used only at compile time by the
+    # derive macros, through proc-macro2; nothing of it is in the binary.
+    { crate = "unicode-ident", allow = ["Unicode-3.0"] },
+]
+
+[bans]
+wildcards = "deny"
+# Two versions of a crate (syn, for example) cost build time, not correctness.
+multiple-versions = "allow"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

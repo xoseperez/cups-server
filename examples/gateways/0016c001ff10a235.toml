@@ -1,0 +1,33 @@
+# A gateway that authenticates with a client certificate, and gets its
+# network server, credentials and firmware from this server.
+#
+# The file is named by the gateway EUI. Only [auth] is required: anything
+# left out is never sent, and anything the gateway already has is not sent
+# again. Plain keys come before the first [section], as TOML requires.
+
+# Where the gateway reaches this server and its network server.
+cups_uri = "https://cups.example.net:6040"
+tc_uri = "wss://lns.example.net:6887"
+
+# The release offered to this gateway: the name of a file in releases/.
+release = "linux-1.0.0"
+
+[auth]
+# SHA-256 of the client certificate the gateway connects with (its
+# cups.crt), as 64 hex digits:
+#   openssl x509 -in gw.crt -outform DER | sha256sum
+# The certificate must also be signed by client_ca in server.toml.
+cert_sha256 = "47c7255f1402a267bbd30ad897b2b193f5c9ede3419c190a18a87f35add9e014"
+
+# The credentials the gateway uses for this server: the CA of this server's
+# certificate, and its own client certificate and key. PEM or DER.
+[cups_cred]
+trust = "cred/cups-server-ca.crt"
+crt = "cred/0016c001ff10a235-cups.crt"
+key = "cred/0016c001ff10a235-cups.key"
+
+# The credentials for the network server.
+[tc_cred]
+trust = "cred/lns-ca.crt"
+crt = "cred/0016c001ff10a235-tc.crt"
+key = "cred/0016c001ff10a235-tc.key"

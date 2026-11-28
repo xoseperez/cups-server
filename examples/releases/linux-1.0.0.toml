@@ -1,0 +1,22 @@
+# A firmware release. Gateways name it by this file's name, without .toml.
+
+# The model the gateway reports. Only gateways reporting exactly this are
+# offered the release, so an image never reaches a platform it wasn't built
+# for. Basic Station reports the platform it was built for, such as "linux"
+# or "corecell"; other implementations report their own names.
+model = "linux"
+
+# The version the image carries. A gateway already reporting it is not
+# offered the release again.
+version = "1.0.0"
+
+# The image, and its signature made beforehand (the README shows how). A
+# list of signature files, one per signing key, lets gateways holding any of
+# those keys update during a key change:
+#   signature = ["images/...bin.sig", "images/...bin.new-key.sig"]
+image = "images/linux-1.0.0.bin"
+signature = "images/linux-1.0.0.bin.sig"
+
+# Optional: offer it only to gateways running one of these versions. `*`
+# stands for any run of characters and `?` for one character.
+from_versions = ["0.9.*", "1.0.0-rc*"]

@@ -1,0 +1,5 @@
+# One toolchain for everyone and CI, so formatting and lints don't drift.
+[toolchain]
+channel = "1.93.1"
+components = ["rustfmt", "clippy"]
+targets = ["x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"]

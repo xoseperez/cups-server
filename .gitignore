@@ -1,0 +1,11 @@
+# Ignore all files by default, except for .gitignore itself
+.*
+!.gitignore
+
+# CI workflows live in a dot folder too
+!.github/
+
+# Ignore build output directories
+/target
+/dist
+

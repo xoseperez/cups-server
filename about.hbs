@@ -1,0 +1,21 @@
+Third-party software in cups-server
+
+cups-server is distributed under the BSD-3-Clause licence (see LICENSE). It
+includes the following crates, under the licences given below.
+
+{{#each overview}}
+  {{{name}}}
+{{/each}}
+{{#each licenses}}
+
+================================================================================
+{{{name}}}
+
+Used by:
+{{#each used_by}}
+  {{crate.name}} {{crate.version}}
+{{/each}}
+--------------------------------------------------------------------------------
+
+{{{text}}}
+{{/each}}

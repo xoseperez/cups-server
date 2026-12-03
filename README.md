@@ -172,7 +172,7 @@ The server sends a credential set as Basic Station expects it: the trust, the cl
 - **PEM or DER** both work. From PEM, the server takes the DER inside the first block of the right kind, so line endings, trailing spaces and text around the block don't matter.
 - **A trust file with several certificates** sends only the first: the gateway reads one certificate per part.
 - **Keys** can be SEC1 (`EC PRIVATE KEY`), PKCS#8 (`PRIVATE KEY`) or PKCS#1 (`RSA PRIVATE KEY`). An `EC PARAMETERS` block before the key, as `openssl ecparam -genkey` writes, is skipped. Encrypted keys are refused.
-- **A PKCS#8 P-256 key is refused**, with a message. It is 138 bytes of DER, a length the station misreads when it splits the set, so it would store a broken key. Convert it to SEC1 first:
+- **A PKCS#8 P-256 key is refused**, with a message. It is 138 bytes of DER, a length whose one-byte long form the station misreads. The parts of the set then add up to more than the whole, so the station logs `Lengths do not align` and ignores the entire set. Convert the key to SEC1 first:
 
   ```sh
   openssl ec -in key.pem -out key-sec1.pem
@@ -281,6 +281,7 @@ How to install the tools, regenerate the golden files and make a release is in [
 
 - **Gateways:** Basic Station's CUPS protocol as Basic Station 2.0.6 implements it (`src/cups.c`). `tests/station/run.sh` checks it against the station built from the [xoseperez fork](https://github.com/xoseperez/basicstation), commit `30504cd` unless `BASICSTATION_COMMIT` says otherwise.
 - **Station limits the server works around:** it refuses a PKCS#8 P-256 key and sends only the first certificate of a trust file (see [Credential files](#credential-files)).
+- **[stationd](https://github.com/RAKWireless/stationd)** (named `rak-basicstation` before 0.4.0) takes the URIs and credential sets but never installs a firmware image. It reports its CPU architecture as `model` (`aarch64`, `arm`, `mips`, `x86_64`) and `stationd v0.4.0 (concentratord backend)` or `(semtech_udp backend)` as its version. Don't name a release in a stationd gateway's file: its version never changes, so it would be sent the image on every check-in and throw it away.
 - **Platforms:** static binaries for `x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl`. Building from source needs Rust 1.85 or later (`rust-version` in `Cargo.toml`); CI uses the toolchain pinned in `rust-toolchain.toml`.
 
 ## Related projects

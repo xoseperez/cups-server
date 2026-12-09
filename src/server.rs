@@ -124,12 +124,27 @@ pub fn handle(
         return Outcome::status(status);
     }
 
-    let mut a = answer(&req, gateway);
+    let mut a = match (
+        faults.is_some_and(|f| f.ignore_gateway_keys),
+        &gateway.release,
+    ) {
+        // The release's first key is added to the ones the gateway reported,
+        // so that signature goes with the image whatever the gateway holds.
+        (true, Some(rel)) if !rel.signatures.is_empty() => {
+            let mut pretend = req.clone();
+            pretend.keys.push(rel.signatures[0].key_crc);
+            answer(&pretend, gateway)
+        }
+        _ => answer(&req, gateway),
+    };
     if faults.is_some_and(|f| f.corrupt_signature) {
         if let Some(sig) = &a.segments.signature {
             a.segments.signature = Some(faults::corrupt_signature(sig));
             a.sent.push("(signature corrupted by test fault)".into());
         }
+    }
+    if faults.is_some_and(|f| f.omit_signature) && a.segments.signature.take().is_some() {
+        a.sent.push("(signature omitted by test fault)".into());
     }
     let mut body = ResponseBody::new(a.segments.encode());
     let sent = if a.sent.is_empty() {

@@ -30,6 +30,14 @@ pub struct Faults {
     /// the image fails.
     #[serde(default)]
     pub corrupt_signature: bool,
+    /// Offer a release even when the gateway holds none of the keys it is
+    /// signed by, with its first signature: the gateway gets an image signed
+    /// by a key it lacks, or a signed image while it has no key at all.
+    #[serde(default)]
+    pub ignore_gateway_keys: bool,
+    /// Send a release's image without its signature.
+    #[serde(default)]
+    pub omit_signature: bool,
 }
 
 impl Faults {
@@ -52,6 +60,12 @@ impl Faults {
         }
         if self.corrupt_signature {
             parts.push("corrupt_signature".into());
+        }
+        if self.ignore_gateway_keys {
+            parts.push("ignore_gateway_keys".into());
+        }
+        if self.omit_signature {
+            parts.push("omit_signature".into());
         }
         parts.join(" ")
     }
@@ -80,11 +94,13 @@ mod tests {
             drop_connection: true,
             truncate_after: Some(10),
             corrupt_signature: true,
+            ignore_gateway_keys: true,
+            omit_signature: true,
         };
         assert!(f.any());
         assert_eq!(
             f.describe(),
-            "reject=503 drop_connection truncate_after=10 corrupt_signature"
+            "reject=503 drop_connection truncate_after=10 corrupt_signature ignore_gateway_keys omit_signature"
         );
     }
 

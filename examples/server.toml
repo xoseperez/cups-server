@@ -31,3 +31,5 @@ log_level = "info"
 # drop_connection = true    # close the connection without answering
 # truncate_after = 1000     # send only this many bytes of each answer
 # corrupt_signature = true  # flip a bit of every firmware signature
+# ignore_gateway_keys = true # offer a release whatever keys the gateway holds
+# omit_signature = true     # send images without their signature

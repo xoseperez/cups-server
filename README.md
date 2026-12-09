@@ -260,6 +260,8 @@ For testing how gateways cope with a failing server, `server.toml` can have a `[
 | `drop_connection = true` | Close the connection without answering |
 | `truncate_after = 1000` | Send only this many bytes of each answer, then close; `Content-Length` still announces the whole answer |
 | `corrupt_signature = true` | Flip one bit of every firmware signature |
+| `ignore_gateway_keys = true` | Offer a release even when the gateway holds none of its keys, with its first signature |
+| `omit_signature = true` | Send firmware images without their signature |
 
 Faults apply to every gateway, but only after it has authenticated. While a fault is on, every request logs a warning. Never set one on a server that real gateways use.
 

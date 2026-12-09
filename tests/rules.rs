@@ -384,4 +384,35 @@ fn test_faults() {
         post(&cfg, &peer(None), None, &report).0,
         StatusCode::FORBIDDEN
     );
+
+    // A gateway holding none of the release's keys gets the image anyway,
+    // with the release's first signature.
+    let keyless = Report {
+        keys: vec![],
+        ..Default::default()
+    }
+    .json();
+    let dir = TempDir::new();
+    let cfg = set(&dir, "");
+    assert!(decode(&post(&cfg, &p, None, &keyless).1).image.is_empty());
+    let cfg = set(&dir, "[test]\nignore_gateway_keys = true\n");
+    let d = decode(&post(&cfg, &p, None, &keyless).1);
+    assert_eq!(d.image, b"FIRMWARE IMAGE");
+    assert_eq!(d.signature, signature_file(0x0bad_cafe));
+
+    // The image goes without its signature.
+    let cfg = set(&dir, "[test]\nomit_signature = true\n");
+    let d = decode(&post(&cfg, &p, None, &report).1);
+    assert_eq!(d.image, b"FIRMWARE IMAGE");
+    assert!(d.signature.is_empty());
+
+    // Both: what a gateway with no key at all gets from a server that
+    // doesn't sign.
+    let cfg = set(
+        &dir,
+        "[test]\nignore_gateway_keys = true\nomit_signature = true\n",
+    );
+    let d = decode(&post(&cfg, &p, None, &keyless).1);
+    assert_eq!(d.image, b"FIRMWARE IMAGE");
+    assert!(d.signature.is_empty());
 }
